@@ -1,0 +1,17 @@
+{
+  "rows": 1000000,
+  "sha256": "877b73f5543f2e0a847977b54825dc256c69b1acd7042d41d96f075f4c58ec8c",
+  "pg_copy_s": 4.197832861000052,
+  "pg_indexes_s": 3.1511946380001064,
+  "pg_ready_s": 7.349027499000158,
+  "ch_insert_s": 3.0172994160000144,
+  "pg_rows_per_s": 238218.15520348505,
+  "ch_rows_per_s": 331422.19651693833,
+  "pg_table_bytes": 86753280,
+  "pg_index_bytes": 54075392,
+  "pg_total_bytes": 140828672,
+  "ch_disk_bytes": 15052972,
+  "ch_compressed_bytes": 15045215,
+  "ch_uncompressed_bytes": 34253754,
+  "ch_compression_ratio": 2.2767208045880367
+}

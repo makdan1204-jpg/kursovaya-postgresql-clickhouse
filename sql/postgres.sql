@@ -1,0 +1,1 @@
+CREATE TABLE events(event_id bigint NOT NULL,event_day date NOT NULL,user_id integer NOT NULL,event_type varchar(16) NOT NULL,country char(2) NOT NULL,device varchar(12) NOT NULL,duration_ms integer NOT NULL,revenue_cents integer NOT NULL,payload varchar(80) NOT NULL);

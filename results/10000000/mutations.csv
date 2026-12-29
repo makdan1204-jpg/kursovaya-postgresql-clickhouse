@@ -1,0 +1,5 @@
+operation,db,ms
+update,postgresql,6.919060999962312
+update,clickhouse,177.68929099997877
+delete,postgresql,8.416485000225293
+delete,clickhouse,574.4191539999974

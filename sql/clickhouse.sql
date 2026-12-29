@@ -1,0 +1,1 @@
+CREATE TABLE events(event_id UInt64,event_day Date,user_id UInt32,event_type LowCardinality(String),country LowCardinality(String),device LowCardinality(String),duration_ms UInt32,revenue_cents UInt32,payload String) ENGINE=MergeTree PARTITION BY toYYYYMM(event_day) ORDER BY (event_type,event_day,event_id);
