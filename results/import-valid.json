@@ -1,0 +1,7 @@
+{
+  "source": "data/import_valid.csv",
+  "read": 2,
+  "inserted": 2,
+  "rejected": [],
+  "status": "committed"
+}

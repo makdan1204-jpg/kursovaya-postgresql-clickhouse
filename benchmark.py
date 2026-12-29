@@ -8,7 +8,7 @@ def timed(fn):
 def main():
     p=argparse.ArgumentParser();p.add_argument('--csv',default='data/events.csv');p.add_argument('--out',default='results');p.add_argument('--repeats',type=int,default=5);x=p.parse_args();out=Path(x.out);out.mkdir(parents=True,exist_ok=True)
     pg=psycopg.connect(os.getenv('PG_DSN','host=127.0.0.1 port=55432 dbname=bench user=bench password=bench_local_only'),autocommit=True)
-    ch=clickhouse_connect.get_client(host='127.0.0.1',database='bench',username='bench',password=os.getenv('CH_PASSWORD','bench_local_only'),settings={'max_threads':2,'use_query_cache':0})
+    ch=clickhouse_connect.get_client(host=os.getenv('CH_HOST','127.0.0.1'),port=int(os.getenv('CH_PORT','8123')),database='bench',username='bench',password=os.getenv('CH_PASSWORD','bench_local_only'),settings={'max_threads':2,'use_query_cache':0})
     def pq(q):return pg.execute(q).fetchall()
     def cq(q):return ch.query(q).result_rows
     pg.execute('DROP TABLE IF EXISTS events');ch.command('DROP TABLE IF EXISTS events SYNC');pg.execute(Path('sql/postgres.sql').read_text());ch.command(Path('sql/clickhouse.sql').read_text())

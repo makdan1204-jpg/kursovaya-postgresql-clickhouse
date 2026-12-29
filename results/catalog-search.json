@@ -1,0 +1,22 @@
+{
+  "term": "товаров",
+  "repeats": 40,
+  "fts": {
+    "codes": [
+      "cart",
+      "purchase",
+      "search",
+      "view"
+    ],
+    "median_ms": 0.08176449999999999,
+    "stdev_ms": 0.03363495526425158
+  },
+  "ilike": {
+    "codes": [
+      "cart",
+      "view"
+    ],
+    "median_ms": 0.0660425,
+    "stdev_ms": 0.018030059369542595
+  }
+}

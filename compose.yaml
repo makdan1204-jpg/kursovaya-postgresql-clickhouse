@@ -6,12 +6,12 @@ services:
       POSTGRES_USER: bench
       POSTGRES_PASSWORD: bench_local_only
     command: ['postgres','-c','shared_buffers=512MB','-c','work_mem=32MB','-c','jit=off']
-    ports: ['127.0.0.1:55432:5432']
+    ports: ['127.0.0.1:${BENCH_PG_PORT:-55432}:5432']
     mem_limit: 4g
     cpus: 2
     volumes: ['pgdata:/var/lib/postgresql/data']
     healthcheck:
-      test: ['CMD-SHELL','pg_isready -U bench -d bench']
+      test: ['CMD-SHELL','pg_isready -h 127.0.0.1 -U bench -d bench']
       interval: 3s
       timeout: 3s
       retries: 30
@@ -22,7 +22,7 @@ services:
       CLICKHOUSE_USER: bench
       CLICKHOUSE_PASSWORD: bench_local_only
       CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
-    ports: ['127.0.0.1:8123:8123']
+    ports: ['127.0.0.1:${BENCH_CH_PORT:-8123}:8123']
     mem_limit: 4g
     cpus: 2
     volumes: ['chdata:/var/lib/clickhouse']
@@ -31,6 +31,42 @@ services:
       interval: 3s
       timeout: 3s
       retries: 30
+  app:
+    build: .
+    environment:
+      PG_DSN: "host=postgres dbname=bench user=bench password=bench_local_only"
+      CH_HOST: clickhouse
+    depends_on:
+      postgres:
+        condition: service_healthy
+      clickhouse:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,psycopg,clickhouse_connect; assert psycopg.connect(os.environ['PG_DSN']).execute('SELECT 1').fetchone()==(1,); assert clickhouse_connect.get_client(host=os.environ['CH_HOST'],username='bench',password='bench_local_only').query('SELECT 1').result_rows==[(1,)]"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+  backup:
+    image: postgres:17.4
+    entrypoint: ["sh", "/backup.sh"]
+    environment:
+      PGHOST: postgres
+      PGDATABASE: bench
+      PGUSER: bench
+      PGPASSWORD: bench_local_only
+      BACKUP_INTERVAL_SECONDS: "${BACKUP_INTERVAL_SECONDS:-86400}"
+    volumes:
+      - ./backup.sh:/backup.sh:ro
+      - bench_backups:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "ls /backups/bench-*.dump >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 3s
+      retries: 8
 volumes:
   pgdata:
   chdata:
+  bench_backups:

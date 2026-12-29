@@ -1,0 +1,16 @@
+{
+  "source": "data/import_invalid.csv",
+  "read": 3,
+  "inserted": 0,
+  "rejected": [
+    {
+      "line": 2,
+      "reason": "event_type: нет значения в справочнике"
+    },
+    {
+      "line": 3,
+      "reason": "повтор event_id в файле или базе"
+    }
+  ],
+  "status": "rolled_back"
+}

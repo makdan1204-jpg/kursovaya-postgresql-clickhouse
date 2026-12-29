@@ -1,0 +1,5 @@
+NAME                                IMAGE                               COMMAND                  SERVICE      CREATED          STATUS                    PORTS
+uk_course10_variants-app-1          uk_course10_variants-app            "sleep infinity"         app          48 seconds ago   Up 40 seconds (healthy)   
+uk_course10_variants-backup-1       postgres:17.4                       "sh /backup.sh"          backup       19 seconds ago   Up 6 seconds (healthy)    5432/tcp
+uk_course10_variants-clickhouse-1   clickhouse/clickhouse-server:25.3   "/entrypoint.sh"         clickhouse   48 seconds ago   Up 47 seconds (healthy)   9000/tcp, 9009/tcp, 127.0.0.1:8124->8123/tcp
+uk_course10_variants-postgres-1     postgres:17.4                       "docker-entrypoint.s…"   postgres     48 seconds ago   Up 47 seconds (healthy)   127.0.0.1:55433->5432/tcp
