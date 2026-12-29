@@ -15,6 +15,7 @@ services:
       interval: 3s
       timeout: 3s
       retries: 30
+
   clickhouse:
     image: clickhouse/clickhouse-server:25.3
     environment:
@@ -31,6 +32,7 @@ services:
       interval: 3s
       timeout: 3s
       retries: 30
+
   app:
     build: .
     environment:
@@ -41,32 +43,65 @@ services:
         condition: service_healthy
       clickhouse:
         condition: service_healthy
-    healthcheck:
-      test: ["CMD", "python", "-c", "import os,psycopg,clickhouse_connect; assert psycopg.connect(os.environ['PG_DSN']).execute('SELECT 1').fetchone()==(1,); assert clickhouse_connect.get_client(host=os.environ['CH_HOST'],username='bench',password='bench_local_only').query('SELECT 1').result_rows==[(1,)]"]
-      interval: 5s
-      timeout: 4s
-      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: "${S3_ACCESS_KEY:-minioadmin}"
+      MINIO_ROOT_PASSWORD: "${S3_SECRET_KEY:-change-this-minio-password}"
+    ports:
+      - "127.0.0.1:${MINIO_API_PORT:-9000}:9000"
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minio_data:/data
+    restart: unless-stopped
+
+  minio-init:
+    build:
+      context: .
+      dockerfile: Dockerfile.backup
+    entrypoint: ["sh", "/init-s3.sh"]
+    environment:
+      AWS_ACCESS_KEY_ID: "${S3_ACCESS_KEY:-minioadmin}"
+      AWS_SECRET_ACCESS_KEY: "${S3_SECRET_KEY:-change-this-minio-password}"
+      AWS_DEFAULT_REGION: "us-east-1"
+      S3_ENDPOINT: "http://minio:9000"
+      S3_BUCKET: "${S3_BUCKET:-postgres-backups}"
+    volumes:
+      - ./init-s3.sh:/init-s3.sh:ro
+    depends_on:
+      - minio
+    restart: "no"
+
   backup:
-    image: postgres:17.4
+    build:
+      context: .
+      dockerfile: Dockerfile.backup
     entrypoint: ["sh", "/backup.sh"]
     environment:
       PGHOST: postgres
+      PGPORT: "5432"
       PGDATABASE: bench
       PGUSER: bench
       PGPASSWORD: bench_local_only
+      AWS_ACCESS_KEY_ID: "${S3_ACCESS_KEY:-minioadmin}"
+      AWS_SECRET_ACCESS_KEY: "${S3_SECRET_KEY:-change-this-minio-password}"
+      AWS_DEFAULT_REGION: "us-east-1"
+      S3_ENDPOINT: "http://minio:9000"
+      S3_BUCKET: "${S3_BUCKET:-postgres-backups}"
       BACKUP_INTERVAL_SECONDS: "${BACKUP_INTERVAL_SECONDS:-86400}"
     volumes:
       - ./backup.sh:/backup.sh:ro
-      - bench_backups:/backups
+      - ./restore.sh:/restore.sh:ro
     depends_on:
       postgres:
         condition: service_healthy
-    healthcheck:
-      test: ["CMD-SHELL", "ls /backups/bench-*.dump >/dev/null 2>&1"]
-      interval: 5s
-      timeout: 3s
-      retries: 8
+      minio-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
 volumes:
   pgdata:
   chdata:
-  bench_backups:
+  minio_data:
